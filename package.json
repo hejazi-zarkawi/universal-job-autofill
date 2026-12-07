@@ -1,0 +1,52 @@
+{
+  "name": "job-application-autofill",
+  "version": "2.0.0",
+  "private": true,
+  "engines": {
+    "node": ">=22.13"
+  },
+  "scripts": {
+    "build:userscript": "node build.mjs",
+    "build:extension": "node scripts/build-extension.mjs",
+    "check:userscript": "node build.mjs --check",
+    "package:extension": "npm run build:extension && node scripts/package-extension.mjs",
+    "test": "node --test --test-concurrency=4",
+    "test:workday": "node --test tests/workday*.test.cjs",
+    "lint": "eslint .",
+    "test:unit": "node --test tests/answers-match.test.mjs tests/answers-providers.test.mjs tests/application-scope.test.mjs tests/autofill-matcher.test.mjs tests/package.test.mjs tests/profile-schema.test.mjs tests/profile-store.test.mjs tests/updates.test.mjs",
+    "test:integration": "node --test --test-concurrency=2 tests/autofill-controls.test.mjs tests/autofill-frameworks.test.mjs tests/profile-store-browser.test.mjs tests/resume.test.mjs",
+    "test:e2e": "node --test --test-concurrency=3 tests/answers-ui.test.mjs tests/ats-workflows.test.mjs tests/dashboard-workflows.test.mjs tests/profile-editor.test.mjs tests/profile-privacy.test.mjs tests/workday-core.test.cjs tests/workday-popup.test.cjs",
+    "test:native": "node scripts/native-smoke.mjs",
+    "validate:extension": "node --input-type=module -e \"import {releaseVersion,validateProduction} from './scripts/distribution.mjs'; await validateProduction(await releaseVersion());\""
+  },
+  "devDependencies": {
+    "@angular/common": "20.3.36",
+    "@angular/compiler": "20.3.36",
+    "@angular/core": "20.3.36",
+    "@angular/forms": "20.3.36",
+    "@angular/platform-browser": "20.3.36",
+    "@eslint/js": "10.0.1",
+    "@semantic-release/changelog": "7.0.0",
+    "@semantic-release/exec": "7.1.0",
+    "@semantic-release/git": "11.0.1",
+    "conventional-changelog-conventionalcommits": "10.4.1",
+    "esbuild": "0.28.2",
+    "eslint": "10.16.0",
+    "globals": "17.15.0",
+    "playwright": "1.62.1",
+    "react": "19.2.9",
+    "react-dom": "19.2.9",
+    "rxjs": "7.8.2",
+    "semantic-release": "25.0.9",
+    "zone.js": "0.15.1"
+  },
+  "dependencies": {
+    "fflate": "0.8.4",
+    "pdfjs-dist": "6.5.438"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/hejazi-zarkawi/universal-job-autofill.git"
+  },
+  "license": "MIT"
+}

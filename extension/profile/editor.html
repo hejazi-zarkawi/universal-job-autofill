@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Professional profiles</title>
+    <link rel="stylesheet" href="editor.css">
+    <script type="module" src="editor.bundle.mjs"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-content">
+        <img src="../icon.png" alt="" width="40" height="40">
+        <h1>Professional profiles</h1>
+      </div>
+    </header>
+
+    <div class="workspace">
+      <aside class="sidebar" aria-label="Profiles and sections">
+        <label for="active-profile">Active profile</label>
+        <select id="active-profile" disabled></select>
+        <button id="new-profile" class="button" type="button" disabled>New profile</button>
+        <nav id="editor-navigation" class="navigation" aria-label="Profile sections"></nav>
+        <a class="manage-link" href="privacy.html">Privacy &amp; storage</a>
+        <a class="manage-link" href="../answers/ai.html">AI provider settings</a>
+        <a class="manage-link" href="../updates/index.html">Extension updates</a>
+      </aside>
+
+      <main class="main-content">
+        <form id="profile-editor" novalidate>
+          <div class="section-header">
+            <h2 id="section-title">Contact</h2>
+            <p id="editor-status" role="status" aria-live="polite">Loading profiles…</p>
+          </div>
+          <div id="section-body"></div>
+          <footer class="editor-footer">
+            <button id="save-profile" class="button primary" type="submit" disabled>Save profile</button>
+            <button id="discard-changes" class="button" type="button" disabled>Discard changes</button>
+            <button id="remove-profile" class="button destructive" type="button" disabled>Remove profile</button>
+          </footer>
+        </form>
+      </main>
+    </div>
+  </body>
+</html>

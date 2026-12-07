@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Extension updates</title>
+  <link rel="stylesheet" href="updates.css">
+  <script type="module" src="updates.mjs"></script>
+</head>
+<body>
+  <main>
+    <a href="../profile/editor.html">Back to profile</a>
+    <h1>Extension updates</h1>
+    <p id="installed"></p>
+    <label><input type="checkbox" id="enabled" disabled> Check GitHub when the extension opens</label>
+    <p>Automatic checks are off by default and run at most once a day when enabled.</p>
+    <button id="check" type="button" disabled>Check for an update</button>
+    <p id="status" role="status"></p>
+    <section id="latest" hidden>
+      <h2 id="version"></h2>
+      <a id="download" target="_blank" rel="noopener noreferrer">Open GitHub release</a>
+      <h3>Release notes</h3>
+      <pre id="notes"></pre>
+      <p>Extract the new ZIP, replace the files in the existing extension folder, and select Reload in Chrome’s Extensions page. Keeping the same folder preserves your local extension data.</p>
+    </section>
+  </main>
+</body>
+</html>

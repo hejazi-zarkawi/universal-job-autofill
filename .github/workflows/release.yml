@@ -1,0 +1,104 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: Release mode
+        type: choice
+        required: true
+        default: semantic
+        options: [semantic, bootstrap]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-stable-release
+  cancel-in-progress: false
+
+jobs:
+  validate-manual:
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+    uses: ./.github/workflows/ci.yml
+
+  publish:
+    needs: [validate-manual]
+    if: >-
+      always() &&
+      ((github.event_name == 'workflow_dispatch' && needs.validate-manual.result == 'success') ||
+      (github.event_name == 'workflow_run' && needs.validate-manual.result == 'skipped' &&
+       github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository))
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
+          fetch-depth: 0
+      - name: Check release scope
+        id: scope
+        env:
+          MODE: ${{ inputs.mode || 'semantic' }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git fetch origin main --tags
+          if [ "$(git rev-parse HEAD)" != "$(git rev-parse origin/main)" ]; then
+            echo "A newer main commit superseded this run."
+            exit 0
+          fi
+          if [ "$MODE" = bootstrap ]; then
+            echo 'publish=bootstrap' >> "$GITHUB_OUTPUT"
+          elif gh release view v2.0.0 --json isDraft,isPrerelease --jq '(.isDraft or .isPrerelease) | not' | grep -qx true; then
+            git switch --force-create main HEAD
+            echo 'publish=semantic' >> "$GITHUB_OUTPUT"
+          else
+            echo 'Publish the approved v2.0.0 baseline with manual bootstrap first.'
+          fi
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        if: steps.scope.outputs.publish != ''
+        with:
+          node-version-file: .node-version
+      - run: npm ci
+        if: steps.scope.outputs.publish != ''
+      - name: Publish the first stable release
+        if: steps.scope.outputs.publish == 'bootstrap'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="$(node --input-type=module -e "import {releaseVersion} from './scripts/distribution.mjs'; console.log(await releaseVersion());")"
+          tag="v$version"
+          test "$tag" = v2.0.0
+          if gh release view "$tag" >/dev/null 2>&1; then
+            echo "The baseline release already exists."
+            exit 0
+          fi
+          other_tags="$(git tag --list 'v[0-9]*' | grep -vx "$tag" || true)"
+          if [ -n "$other_tags" ]; then
+            echo "Version tags already exist. Use semantic release."
+            exit 1
+          fi
+          if git rev-parse --verify --quiet "refs/tags/$tag" >/dev/null; then
+            test "$(git rev-parse "$tag^{commit}")" = "$(git rev-parse HEAD)"
+          fi
+          npm run package:extension
+          asset="universal-job-autofill-$tag.zip"
+          (cd dist && sha256sum --check "$asset.sha256")
+          notes="$(mktemp)"
+          cat CHANGELOG.md .github/release-introduction.md > "$notes"
+          gh release create "$tag" "dist/$asset" "dist/$asset.sha256" \
+            --target "$(git rev-parse HEAD)" --title "$tag" --notes-file "$notes" --latest
+      - name: Publish the next semantic version
+        if: steps.scope.outputs.publish == 'semantic'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: npx --no-install semantic-release

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Job Application Autofill</title>
+  <link rel="stylesheet" href="dashboard.css">
+  <script type="module" src="dashboard.mjs"></script>
+</head>
+<body>
+  <header>
+    <img src="icon.png" width="34" height="34" alt="">
+    <div><h1>Job Application Autofill</h1><p id="site">Loading current tab…</p></div>
+  </header>
+  <main>
+    <a id="update-notice" href="updates/index.html" hidden></a>
+    <fieldset id="profile-controls" disabled>
+      <legend class="sr-only">Application profile</legend>
+      <div class="label-row"><label for="profile">Profile</label><button id="manage" type="button" class="link">Manage profile</button></div>
+      <select id="profile"></select>
+      <div class="label-row"><label for="resume">Resume</label><button id="upload" type="button" class="link">Upload resume</button></div>
+      <select id="resume"></select>
+    </fieldset>
+
+    <section aria-label="Application actions">
+      <div class="action-row">
+        <button type="button" id="detect" disabled>Detect fields</button>
+        <button type="button" id="fill-page" class="primary" disabled>Autofill current page</button>
+      </div>
+      <div class="action-row">
+        <button type="button" id="fill-skills" disabled>Autofill skills only</button>
+        <button type="button" id="stop" hidden>Stop autofill</button>
+      </div>
+      <div class="action-row compact">
+        <button type="button" id="generate" disabled>Generate answers</button>
+        <button type="button" id="open-panel" hidden>Open side panel</button>
+      </div>
+      <label class="check-row"><input id="overwrite" type="checkbox"> Allow overwriting existing values in this run</label>
+      <label class="check-row" id="auto-step-row" hidden><input id="auto-step" type="checkbox"> Fill new steps in this application</label>
+    </section>
+
+    <section id="attachments" hidden aria-label="Application file controls">
+      <label for="attachment">Application file field</label>
+      <select id="attachment"></select>
+      <label for="document-choice">Document</label>
+      <select id="document-choice"></select>
+      <button type="button" id="attach">Attach selected document</button>
+      <p id="attachment-help"></p>
+    </section>
+
+    <section class="status-section" aria-label="Autofill progress">
+      <p id="status" role="status"></p>
+      <progress id="progress" hidden value="0" max="1"></progress>
+      <dl id="counts" class="counts" hidden>
+        <div><dt>Detected</dt><dd data-count="detected">0</dd></div>
+        <div><dt>Ready</dt><dd data-count="ready">0</dd></div>
+        <div><dt>Filled</dt><dd data-count="filled">0</dd></div>
+        <div><dt>Skipped</dt><dd data-count="skipped">0</dd></div>
+        <div><dt>Failed</dt><dd data-count="failed">0</dd></div>
+        <div><dt>Review</dt><dd data-count="review">0</dd></div>
+      </dl>
+      <details id="review" hidden><summary>Review fields</summary><ul id="field-report"></ul></details>
+      <div id="skills-report" hidden></div>
+    </section>
+  </main>
+  <dialog id="attach-confirm" aria-labelledby="attachment-title">
+    <h2 id="attachment-title">Confirm file attachment</h2>
+    <p id="attachment-destination"></p>
+    <form method="dialog" class="action-row">
+      <button value="cancel">Cancel</button>
+      <button value="attach" class="primary">Attach file</button>
+    </form>
+  </dialog>
+</body>
+</html>

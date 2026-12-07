@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Privacy &amp; storage</title>
+    <link rel="stylesheet" href="editor.css">
+    <link rel="stylesheet" href="privacy.css">
+    <script type="module" src="privacy.mjs"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="header-content">
+        <img src="../icon.png" alt="" width="40" height="40">
+        <h1>Privacy &amp; storage</h1>
+        <a class="profile-link" href="editor.html">Professional profiles</a>
+      </div>
+    </header>
+    <main class="privacy-layout">
+      <p class="privacy-intro">Your profiles and resume files are stored in this Chrome profile. Clearing browser or extension data can remove them.</p>
+
+      <section class="main-content privacy-section" aria-labelledby="backup-heading">
+        <h2 id="backup-heading">Download backup</h2>
+        <p>A backup contains your profile information in an unencrypted JSON file. Keep it somewhere private.</p>
+        <label class="check-row"><input id="include-resumes" type="checkbox"> Include resume files</label>
+        <button class="button primary" id="download-backup" type="button">Download backup</button>
+        <p class="help privacy-status" id="export-status" role="status"></p>
+      </section>
+
+      <section class="main-content privacy-section" aria-labelledby="restore-heading">
+        <h2 id="restore-heading">Restore backup</h2>
+        <div class="field">
+          <label for="backup-file">Choose a backup file</label>
+          <input id="backup-file" type="file" accept=".json,application/json">
+        </div>
+        <div class="preview" id="restore-preview" hidden>
+          <h3>Backup preview</h3>
+          <p id="preview-summary"></p>
+          <ul id="preview-profiles"></ul>
+          <p class="help" id="preview-missing" hidden></p>
+          <fieldset class="restore-options">
+            <legend>Restore options</legend>
+            <label class="check-row"><input type="radio" name="restore-mode" value="merge" checked> Merge with existing profiles</label>
+            <label class="check-row"><input type="radio" name="restore-mode" value="replace"> Replace existing profiles and resume files</label>
+          </fieldset>
+          <label class="check-row" id="replace-confirmation" hidden>
+            <input type="checkbox" id="confirm-replace"> I understand that replace removes my current profiles and resume files.
+          </label>
+          <button class="button primary" id="restore-backup" type="button" disabled>Restore backup</button>
+        </div>
+        <p class="help privacy-status" id="restore-status" role="status"></p>
+      </section>
+
+      <section class="main-content privacy-section" aria-labelledby="permissions-heading">
+        <h2 id="permissions-heading">Site access</h2>
+        <p>Manage optional access you granted to career sites or AI providers.</p>
+        <ul class="site-list" id="site-access-list" aria-label="Sites with optional access"></ul>
+        <p class="help privacy-status" id="permissions-status" role="status">Checking site access…</p>
+      </section>
+
+      <section class="main-content privacy-section" aria-labelledby="delete-heading">
+        <h2 id="delete-heading">Delete local data</h2>
+        <p>This removes saved profiles, resume files, AI settings and credentials, autofill progress, and optional site access.</p>
+        <label class="check-row"><input id="confirm-delete" type="checkbox"> I want to permanently delete this data from the extension.</label>
+        <button class="button destructive" id="delete-data" type="button" disabled>Delete local data</button>
+        <p class="help privacy-status" id="delete-status" role="status"></p>
+      </section>
+    </main>
+  </body>
+</html>

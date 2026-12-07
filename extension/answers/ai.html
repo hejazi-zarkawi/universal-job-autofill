@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Application answer drafts</title>
+  <link rel="stylesheet" href="ai.css">
+  <script type="module" src="ai.bundle.mjs"></script>
+</head>
+<body>
+  <main>
+    <header><h1>Application answer drafts</h1><a href="../profile/editor.html">Manage profile</a></header>
+    <p id="target"></p>
+    <p id="status" role="status" aria-live="polite">Loading settings…</p>
+
+    <section aria-labelledby="settings-heading">
+      <h2 id="settings-heading">AI provider</h2>
+      <fieldset id="provider-settings" disabled>
+        <label class="check"><input type="checkbox" id="enabled"> Enable AI answer drafts</label>
+        <div class="grid">
+          <div><label for="provider">Provider</label><select id="provider"></select></div>
+          <label>Model<input id="model" maxlength="128" autocomplete="off"></label>
+        </div>
+        <label id="key-label">API key<input id="key" type="password" autocomplete="off" maxlength="1024"></label>
+        <label class="check" id="remember-label"><input type="checkbox" id="remember"> Keep this key for the browser session</label>
+        <button type="button" id="save">Save provider settings</button>
+      </fieldset>
+    </section>
+
+    <section id="request-area" hidden aria-labelledby="draft-heading">
+      <h2 id="draft-heading">Prepare a request</h2>
+      <label for="question">Application question</label><select id="question"></select>
+      <div class="grid">
+        <label>Job title<input id="job-title" maxlength="200"></label>
+        <label>Company<input id="company" maxlength="200"></label>
+      </div>
+      <label>Job description<textarea id="description" rows="4" maxlength="30000"></textarea></label>
+      <label class="check" id="resume-label"><input type="checkbox" id="include-resume"> Use selected resume excerpts</label>
+      <details open>
+        <summary>Source facts from your profile</summary>
+        <div id="facts"></div>
+      </details>
+      <div class="grid">
+        <label>Maximum words<input id="words" type="number" min="1" max="2000" value="150"></label>
+        <label>Maximum characters<input id="characters" type="number" min="1" max="8000" value="1200"></label>
+      </div>
+      <button type="button" id="prepare" disabled>Preview provider request</button>
+    </section>
+
+    <section id="preview-area" hidden aria-labelledby="preview-heading">
+      <h2 id="preview-heading" tabindex="-1">Review what will be sent</h2>
+      <p id="endpoint"></p>
+      <pre id="preview" tabindex="0" aria-label="Exact provider request body"></pre>
+      <button type="button" id="approve" disabled>Approve and generate</button>
+      <button type="button" id="cancel" hidden>Cancel generation</button>
+    </section>
+
+    <section id="draft-area" hidden aria-labelledby="review-heading">
+      <h2 id="review-heading">Review and edit the draft</h2>
+      <p id="draft-question"></p>
+      <label for="draft">Answer</label>
+      <textarea id="draft" rows="7" maxlength="8000" aria-describedby="draft-length"></textarea>
+      <p id="draft-length"></p>
+      <button type="button" id="insert" disabled>Approve and insert answer</button>
+    </section>
+  </main>
+</body>
+</html>

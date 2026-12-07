@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workday Skills Autofill</title>
+  <link rel="stylesheet" href="popup.css">
+  <script defer src="core.js"></script>
+  <script defer src="popup.js"></script>
+</head>
+<body>
+  <header class="heading">
+    <img src="icon.png" width="34" height="34" alt="">
+    <h1>Workday Skills Autofill</h1>
+  </header>
+
+  <main>
+    <fieldset id="editor" disabled>
+      <legend class="visually-hidden">Skill profile</legend>
+
+      <label for="profile">Profile</label>
+      <div class="profile-select">
+        <select id="profile"></select>
+        <button id="new-profile" type="button">New</button>
+      </div>
+
+      <label for="profile-name">Profile name</label>
+      <input id="profile-name" maxlength="60" autocomplete="off">
+
+      <div class="skills-label">
+        <label for="skills">Skills</label>
+        <span id="skill-count"></span>
+      </div>
+      <textarea id="skills" rows="8" spellcheck="false" aria-describedby="skills-help"></textarea>
+      <p id="skills-help" class="help">Use one skill per line or separate skills with commas.</p>
+
+      <div class="profile-actions">
+        <button id="save-profile" type="button" disabled>Save profile</button>
+        <button id="delete-profile" type="button" hidden>Delete profile</button>
+      </div>
+      <p id="profile-status" class="help" role="status"></p>
+    </fieldset>
+
+    <section class="run-controls" aria-label="Autofill">
+      <button id="fill" class="primary" type="button" disabled>Fill skills</button>
+      <button id="stop" type="button" hidden>Stop</button>
+      <p id="run-status" role="status"></p>
+      <div id="results" hidden></div>
+    </section>
+  </main>
+</body>
+</html>

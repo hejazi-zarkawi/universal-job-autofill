@@ -1,0 +1,20 @@
+{
+  "branches": ["main"],
+  "tagFormat": "v${version}",
+  "plugins": [
+    ["@semantic-release/commit-analyzer", { "preset": "conventionalcommits" }],
+    ["@semantic-release/release-notes-generator", { "preset": "conventionalcommits" }],
+    "@semantic-release/changelog",
+    ["@semantic-release/exec", { "generateNotesCmd": "cat .github/release-introduction.md", "prepareCmd": "node scripts/release-prepare.mjs ${nextRelease.version}" }],
+    ["@semantic-release/git", {
+      "assets": ["CHANGELOG.md", "package.json", "package-lock.json", "extension/manifest.json"],
+      "message": "chore(release): ${nextRelease.version} [skip ci]"
+    }],
+    ["@semantic-release/github", {
+      "successComment": false,
+      "failComment": false,
+      "releasedLabels": false,
+      "assets": ["dist/universal-job-autofill-v*.zip", "dist/universal-job-autofill-v*.zip.sha256"]
+    }]
+  ]
+}

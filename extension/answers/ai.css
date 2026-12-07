@@ -1,0 +1,32 @@
+:root { color-scheme: light; font: 15px/1.52 system-ui, sans-serif; color: #192844; background: #f4f7fc; }
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body { margin: 0; }
+main { width: min(760px, 100%); margin: auto; padding: 22px 16px 40px; }
+header { display: flex; gap: 8px 14px; flex-wrap: wrap; align-items: center; justify-content: space-between; }
+h1 { font-size: 25px; margin: 0; }
+h2 { font-size: 18px; margin: 0 0 6px; }
+p { margin: 0 0 8px; }
+a { color: #264bb7; }
+section { margin-top: 12px; padding: 13px; border: 1px solid #d2ddef; border-radius: 9px; background: white; }
+fieldset { min-width: 0; padding: 0; margin: 0; border: 0; }
+label { display: block; margin: 5px 0; font-weight: 625; }
+.check { display: flex; align-items: flex-start; gap: 7px; font-weight: normal; }
+.check input { width: auto; margin-top: 5px; }
+input, textarea, select, button { font: inherit; color: inherit; border: 1px solid #a7b9d5; border-radius: 6px; padding: 5px 8px; background: #fff; }
+select, textarea, input { display: block; width: 100%; }
+textarea { resize: vertical; }
+button { cursor: pointer; margin: 4px 3px 0 0; font-weight: 650; }
+button:hover:not(:disabled) { background: #edf3ff; }
+button:disabled { cursor: default; color: #5a6980; background: #eaf0fa; }
+:focus-visible { outline: 2px solid #315bce; outline-offset: 2px; }
+pre { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 250px; overflow: auto; padding: 8px; border-radius: 6px; background: #edf3fd; }
+.grid { display: grid; gap: 0 10px; grid-template-columns: repeat(auto-fit, minmax(165px, 1fr)); }
+summary { cursor: pointer; font-weight: 640; }
+#facts { max-height: 210px; overflow: auto; }
+#target { margin: 6px 0 0; color: #495975; }
+#status:not(:empty) { margin: 9px 0 0; padding: 7px 9px; border-radius: 6px; position: sticky; top: 4px; z-index: 1; background: #e9f1fe; }
+#status[data-error="true"] { color: #7c2b30; background: #fcecef; }
+#draft-question { color: #495975; }
+#draft-length { margin: 5px 0 2px; font-size: .93rem; color: #495975; }
+#draft-length[data-over-limit="true"] { color: #7c2b30; }

@@ -1,0 +1,77 @@
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+
+:root {
+  color-scheme: light;
+  color: #1b2740;
+  background: #f7f9fd;
+  font: 13px/1.45 system-ui, sans-serif;
+}
+
+body { width: 360px; margin: 0; }
+.heading {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 13px 16px;
+  background: #fff;
+  border-bottom: 1px solid #dae2f0;
+}
+h1 { font-size: 16px; line-height: 1.25; margin: 0; letter-spacing: -.015em; }
+main { padding: 13px 16px 14px; }
+fieldset { margin: 0; border: 0; padding: 0; min-width: 0; }
+
+label { display: block; margin: 8px 0 4px; font-weight: 650; }
+fieldset > label:first-of-type { margin-top: 0; }
+.profile-select, .skills-label, .profile-actions { display: flex; gap: 8px; align-items: center; }
+.profile-select select { flex: 1; min-width: 0; }
+.skills-label { justify-content: space-between; }
+.skills-label span { color: #4e5c74; }
+.profile-actions { justify-content: space-between; margin-top: 8px; }
+
+input, select, textarea, button {
+  font: inherit;
+  color: inherit;
+  background: #fff;
+  border: 1px solid #aab9d2;
+  border-radius: 7px;
+}
+input, select { width: 100%; padding: 5px 8px; }
+textarea { display: block; width: 100%; padding: 7px 8px; line-height: 1.32; resize: vertical; }
+button { padding: 5px 9px; font-weight: 600; cursor: pointer; }
+button:hover:not(:disabled) { background: #ebf1ff; }
+button:disabled, fieldset:disabled button { color: #5b6880; background: #edf0f6; cursor: default; }
+button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #395fe8;
+  outline-offset: 2px;
+}
+
+.help { color: #46546d; margin: 4px 0 0; font-size: 12px; }
+#profile-status:empty, #run-status:empty { display: none; }
+#delete-profile { color: #8a2940; }
+#delete-profile:disabled { color: #5b6880; }
+
+.run-controls { margin-top: 11px; padding-top: 11px; border-top: 1px solid #dae2f0; }
+.primary { background: #284bb9; color: white; border-color: #284bb9; padding: 6px 12px; }
+.primary:hover:not(:disabled) { background: #213f9a; }
+#stop { margin-left: 5px; }
+#run-status { color: #46546d; margin: 6px 0 0; }
+#results { margin-top: 8px; }
+details {
+  margin-top: 5px;
+  padding: 5px 8px;
+  background: white;
+  border: 1px solid #d5dff0;
+  border-radius: 6px;
+}
+summary { cursor: pointer; font-weight: 650; }
+details ul { margin: 4px 0 2px; padding-left: 22px; overflow-wrap: anywhere; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
