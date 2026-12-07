@@ -28,6 +28,7 @@ async function openPopup(t, { storage = {}, activeUrl = workdayUrl, applicationO
   t.after(() => Promise.all([popup.close(), applicationPage.close()]));
   await openApplication(applicationPage, applicationOptions);
   await applicationPage.evaluate(() => {
+    window.chrome ??= {};
     window.chrome.runtime = {
       id: 'workday-popup-fixture',
       onMessage: {
@@ -87,6 +88,7 @@ async function openPopup(t, { storage = {}, activeUrl = workdayUrl, applicationO
     }
   });
   await popup.addInitScript(() => {
+    window.chrome ??= {};
     const call = window.fixtureExtensionApi;
     window.chrome.storage = {
       local: {

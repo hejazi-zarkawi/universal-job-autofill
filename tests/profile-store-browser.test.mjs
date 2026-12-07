@@ -37,6 +37,7 @@ test("persists local blobs across tabs and serializes writes using browser Web L
     if (operation === "access") assert.equal(input.accessLevel, "TRUSTED_CONTEXTS");
   });
   await context.addInitScript(() => {
+    globalThis.chrome ??= {};
     chrome.storage = { local: {
       get: (input) => window.fixtureStorage("get", input),
       set: (input) => window.fixtureStorage("set", input),

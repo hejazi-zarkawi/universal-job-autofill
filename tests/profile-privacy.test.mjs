@@ -82,6 +82,7 @@ async function openPrivacy(t) {
     }
   });
   await context.addInitScript(() => {
+    globalThis.chrome ??= {};
     const call = window.fixtureBrowser;
     const storage = (scope) => ({
       get: (keys) => call("get", { scope, keys }),

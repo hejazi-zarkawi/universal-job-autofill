@@ -53,9 +53,10 @@ function mockChromeInBrowser({ origin, id }) {
     remove: (keys) => rpc("storage.remove", { area: name, keys }),
     setAccessLevel: (settings) => rpc("storage.setAccessLevel", { area: name, settings }),
   });
-  Object.assign(globalThis.chrome, {
+  Object.assign(globalThis.chrome ??= {}, {
     runtime: {
       id, getURL: (pathname) => origin + pathname,
+      getManifest: () => ({ version: "2.0.0" }),
       onMessage: event("message"),
       sendMessage: (request) => rpc("runtime.sendMessage", request),
     },
