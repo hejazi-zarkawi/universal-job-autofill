@@ -4,6 +4,7 @@ import { readFile } from "node:fs/promises";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 import { analyzeCommits } from "@semantic-release/commit-analyzer";
+import { generateNotes } from "@semantic-release/release-notes-generator";
 import { json, releaseVersion } from "../scripts/distribution.mjs";
 
 const root = new URL("../", import.meta.url);
@@ -46,4 +47,20 @@ test("release configuration maps conventional commits and keeps source versions 
     assert.equal(actual, expected);
   }
   assert.match(await releaseVersion(), /^\d+\.\d+\.\d+$/);
+});
+
+test("the configured release notes generator renders a Conventional Commit patch", async () => {
+  const configuration = await json(new URL(".releaserc.json", root));
+  const pkg = await json(new URL("package.json", root));
+  const [, options] = configuration.plugins.find((plugin) => plugin[0] === "@semantic-release/release-notes-generator");
+  const notes = await generateNotes(options, {
+    cwd: fileURLToPath(root),
+    options: { repositoryUrl: pkg.repository.url },
+    lastRelease: { gitTag: "v2.0.0" },
+    nextRelease: { gitTag: "v2.0.1", version: "2.0.1" },
+    commits: [{ message: "fix: preserve selected fields", hash: "1234567890abcdef" }],
+  });
+  assert.match(notes, /\[2\.0\.1\]/);
+  assert.match(notes, /Bug Fixes/);
+  assert.match(notes, /preserve selected fields/);
 });
