@@ -74,6 +74,10 @@ function mockChromeInBrowser({ origin, id }) {
     },
   });
   globalThis.fixtureChromeMessage = ({ request, sender }) => new Promise((resolve, reject) => {
+    if (!listeners.message.length) {
+      reject(new Error("Could not establish connection. Receiving end does not exist."));
+      return;
+    }
     let replied = false;
     let waiting = false;
     for (const handler of listeners.message) {
@@ -83,7 +87,7 @@ function mockChromeInBrowser({ origin, id }) {
       });
       waiting ||= keepAlive === true;
     }
-    if (!waiting && !replied) reject(new Error("No fixture listener replied."));
+    if (!waiting && !replied) resolve(undefined);
   });
 }
 
@@ -177,6 +181,7 @@ export async function createDashboardFixture(browser, { pageScript, storage = {}
         case "tabs.sendMessage":
           if (payload.tabId !== tabId || payload.options.frameId !== 0) throw new Error("Invalid target.");
           mock.pageMessages.push(payload.request);
+          if (payload.request.type === "start" && mock.startFailure) throw new Error(mock.startFailure);
           return applicationPage.evaluate((message) => globalThis.fixtureChromeMessage(message), {
             request: payload.request, sender: { id: extensionId, url: extensionOrigin },
           });
@@ -191,7 +196,7 @@ export async function createDashboardFixture(browser, { pageScript, storage = {}
           } else {
             throw new Error("Unexpected fixture injection.");
           }
-          return [];
+          return [{ frameId: 0 }];
         }
       }
       throw new Error("Unexpected Chrome API call: " + method);

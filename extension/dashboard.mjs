@@ -18,6 +18,7 @@ const ui = {
   attachments: $("attachments"), field: $("attachment"), document: $("document-choice"),
   attach: $("attach"), attachmentHelp: $("attachment-help"), confirmation: $("attach-confirm"),
   destination: $("attachment-destination"),
+  embeddedAccess: $("embedded-access"), embeddedSite: $("embedded-site"), allowEmbedded: $("allow-embedded"),
 };
 
 const statusLabels = {
@@ -152,16 +153,21 @@ function render(message) {
   const isRunning = run?.phase === "running";
   const report = run?.report ?? latestScan?.report;
   const counts = report?.counts ?? {};
+  const sites = latestScan?.embeddedAccess ?? [];
   ui.site.textContent = url ? [url.hostname, report?.ats?.label].filter(Boolean).join(" · ") : "No accessible application site";
   ui.controls.disabled = false;
   ui.profile.disabled = ui.resume.disabled = !profile() || busy || Boolean(isRunning);
   ui.detect.disabled = !profile() || !url || busy || Boolean(isRunning);
-  ui.fill.disabled = ui.detect.disabled || (Boolean(latestScan) && !latestScan.report?.formKey);
+  ui.fill.disabled = ui.detect.disabled || !latestScan?.documentKey || !latestScan.report?.formKey;
   ui.skills.disabled = ui.detect.disabled || !workdaySkillsUrl(tab?.url) || !profile()?.skills.length;
   ui.generate.disabled = ui.detect.disabled || !latestScan?.questions?.length;
   ui.stop.hidden = !isRunning;
   ui.attach.disabled = ui.detect.disabled || !selectedField() || !ui.document.value;
   ui.overwrite.disabled = busy || Boolean(isRunning);
+  ui.embeddedAccess.hidden = !sites.length;
+  ui.embeddedSite.textContent = sites.length ?
+    "The application is embedded from " + sites.map(({ hostname }) => hostname).join(", ") + "." : "";
+  ui.allowEmbedded.disabled = busy || Boolean(isRunning);
   ui.autoRow.hidden = !profile() || !applicationScope(tab?.url);
   ui.auto.disabled = busy || Boolean(isRunning) || !latestScan?.report?.formKey;
   ui.auto.checked = latestStatus?.auto === true;
@@ -179,20 +185,27 @@ function render(message) {
     if (isRunning) status = run.current ? "Looking up " + run.current + "…" : "Filling eligible application fields…";
     else if (run?.phase === "done") status = "Finished. Review the application before continuing.";
     else if (run?.phase === "stopped") status = "Autofill stopped.";
+    else if (sites.length) status = "Grant access to detect fields in the embedded application.";
     else if (report?.formKey) status = "Review the detected fields or start autofill.";
     else if (latestStatus?.last?.counts?.filled) {
       status = String(latestStatus.last.counts.filled) + " fields filled on the preceding step.";
-    } else status = url ? "Open an application form to detect its fields." : "Switch to an HTTPS job application tab.";
+    } else if (tab?.id && !tab.url) status = "Click the extension’s toolbar icon on the application tab to grant temporary access.";
+    else status = url ? "Open an application form to detect its fields." : "Switch to an HTTPS job application tab.";
   }
   ui.status.textContent = status;
 }
 
-function send(type, payload = {}) {
-  return chrome.runtime.sendMessage({ channel: applicationChannel, type, tabId: tab?.id,
-    expectedUrl: tab?.url, profileId: profile()?.id, ...payload }).then((response) => {
-    if (!response?.ok) throw new Error(response?.message ?? "The extension service is unavailable.");
-    return response.value;
-  });
+async function send(type, payload = {}) {
+  let response;
+  try {
+    response = await chrome.runtime.sendMessage({ channel: applicationChannel, type, tabId: tab?.id,
+      expectedUrl: tab?.url, profileId: profile()?.id, ...payload });
+  } catch (error) {
+    throw new Error("The extension background service disconnected. Reopen the extension and detect fields again.", { cause: error });
+  }
+  if (!response) throw new Error("The extension background service did not reply. Reopen the extension and try again.");
+  if (!response.ok) throw new Error(response.message);
+  return response.value;
 }
 
 async function scan() {
@@ -242,15 +255,23 @@ async function setTab(active) {
   pendingAttachment = undefined;
   ui.attachments.hidden = true;
   ui.overwrite.checked = false;
+  let status;
   if (eligibleUrl(tab?.url)) {
     try {
       latestStatus = await send("status");
-      if (!activeRun()?.report && activeRun()?.phase !== "running") await scan();
-    } catch {
-      // The Detect fields action remains available if the page requires a fresh grant.
+    } catch (error) {
+      status = error.message;
+    }
+    if (activeRun()?.phase !== "running") {
+      try {
+        await scan();
+        status = undefined;
+      } catch (error) {
+        status = error.message;
+      }
     }
   }
-  render();
+  render(status);
   schedulePoll();
 }
 
@@ -328,7 +349,10 @@ ui.attach.addEventListener("click", () => {
   const file = recordsForDocument()?.find(({ id }) => id === ui.document.value);
   if (!field || !file || !latestScan?.documentKey) return;
   pendingAttachment = { fieldKey: field.key, documentId: file.id, documentKey: latestScan.documentKey };
-  ui.destination.textContent = "Attach " + file.name + " to " + field.label + " on " + eligibleUrl(tab.url).hostname + "?";
+  const host = eligibleUrl(tab.url).hostname;
+  const destination = latestScan.embeddedHost && latestScan.embeddedHost !== host
+    ? latestScan.embeddedHost + " (embedded on " + host + ")" : host;
+  ui.destination.textContent = "Attach " + file.name + " to " + field.label + " on " + destination + "?";
   ui.confirmation.returnValue = "";
   ui.confirmation.showModal();
 });
@@ -346,6 +370,15 @@ ui.generate.addEventListener("click", () => {
   target.searchParams.set("tab", String(tab.id));
   target.searchParams.set("profile", profile().id);
   void chrome.tabs.create({ url: target.href });
+});
+ui.allowEmbedded.addEventListener("click", () => {
+  const origins = latestScan?.embeddedAccess?.map(({ pattern }) => pattern);
+  if (!origins?.length) return;
+  const permission = chrome.permissions.request({ origins });
+  void handle(async () => {
+    if (!await permission) return "Embedded application access was declined.";
+    await scan();
+  });
 });
 ui.auto.addEventListener("change", () => {
   const enabled = ui.auto.checked;

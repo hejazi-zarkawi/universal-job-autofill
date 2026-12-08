@@ -166,10 +166,10 @@ export function scanPage({ document, url = document.URL, profile, ...options }) 
   return createEngine({ document, url }).scan(profile, options);
 }
 
-export function createEngine({ document, url = document.URL, writer = fillControl } = {}) {
+export function createEngine({ document, url = document.URL, writer = fillControl, includeFrames = true } = {}) {
   const initialUrl = document.URL;
   const scanUrl = () => document.URL === initialUrl ? url : document.URL;
-  const refresh = () => discoverPage({ document, url: scanUrl() });
+  const refresh = () => discoverPage({ document, url: scanUrl(), includeFrames });
   let active;
   let last;
 
