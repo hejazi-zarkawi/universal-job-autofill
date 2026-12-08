@@ -4,7 +4,9 @@ const channel = "job-application-autofill";
 const maxAttachmentBytes = 20 * 1024 * 1024;
 const successfulRun = new Set(["done", "stopped", "error"]);
 
-if (!globalThis.jobApplicationAutofillInstalled && location.protocol === "https:") {
+const inheritedOrigin = location.protocol === "about:" && /^https:\/\//.test(globalThis.origin)
+  ? globalThis.origin : null;
+if (!globalThis.jobApplicationAutofillInstalled && (location.protocol === "https:" || inheritedOrigin)) {
   globalThis.jobApplicationAutofillInstalled = true;
   install();
 }
@@ -22,7 +24,7 @@ function install() {
   function currentEngine() {
     if (!engine || engineUrl !== location.href) {
       engineUrl = location.href;
-      engine = createEngine({ document, url: engineUrl });
+      engine = createEngine({ document, url: inheritedOrigin || engineUrl, includeFrames: false });
     }
     return engine;
   }
@@ -63,7 +65,7 @@ function install() {
     };
     const currentReport = targetEngine.scan(profile, options);
     if (request.formKey !== currentReport.formKey) {
-      return { phase: "error", message: "The application form changed. Detect its fields again.", documentKey };
+      return { phase: "error", errorCode: "stale-form", message: "The application form changed. Detect its fields again.", documentKey };
     }
 
     controller = new AbortController();
@@ -134,7 +136,8 @@ function install() {
     if (sender.id !== chrome.runtime.id || request?.channel !== channel) return;
     if ((request.expectedUrl && request.expectedUrl !== location.href) ||
         (request.documentKey && request.documentKey !== documentKey)) {
-      respond({ phase: "error", message: "The application page changed.", documentKey });
+      respond({ phase: "error", errorCode: "stale-frame",
+        message: "The application frame changed. Detect fields again before filling.", documentKey });
       return;
     }
     try {
@@ -161,7 +164,7 @@ function install() {
           break;
       }
     } catch {
-      respond({ phase: "error", message: "This application form could not be inspected.", documentKey });
+      respond({ phase: "error", errorCode: "inspection-failed", message: "This application form could not be inspected.", documentKey });
     }
   });
 }

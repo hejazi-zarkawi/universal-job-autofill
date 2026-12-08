@@ -12,7 +12,7 @@ const runtime = [
   "manifest.json", "core.js", "content.js", "icon.png", "dashboard.html", "dashboard.css", "dashboard.mjs",
   "popup.html", "popup.css", "popup.js",
   "adapters/registry.mjs", "autofill/matcher.mjs",
-  "background/application.mjs", "background/service.mjs",
+  "background/application.mjs", "background/service.mjs", "background/frames.mjs",
   "answers/ai.html", "answers/ai.css", "answers/match.mjs",
   "profile/defaults.mjs", "profile/documents.mjs", "profile/schema.mjs", "profile/store.mjs",
   "profile/migration.mjs", "profile/editor.html", "profile/editor.css",

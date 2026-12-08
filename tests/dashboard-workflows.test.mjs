@@ -113,6 +113,22 @@ test("dashboard migrates legacy Workday profiles and uses the independent Skills
   assert.ok(!mock.pageMessages.some(({ type }) => type === "start"));
 });
 
+test("dashboard reports a disconnected receiver after a successful scan and can retry", async (t) => {
+  const { dashboard, applicationPage, mock } = await open(t, { storage: stored(second.id) });
+  const fill = dashboard.getByRole("button", { name: "Autofill current page" });
+  await dashboard.getByText(/boards\.greenhouse\.io.*Greenhouse/).waitFor();
+  mock.startFailure = "The message port closed before a response was received.";
+  await fill.click();
+  await dashboard.getByText("The form disconnected before replying. Detect fields again and check for any values already filled.").waitFor();
+  assert.equal(await applicationPage.locator("#given").inputValue(), "");
+
+  mock.startFailure = undefined;
+  await dashboard.getByRole("button", { name: "Detect fields" }).click();
+  await fill.click();
+  await dashboard.getByText("Finished. Review the application before continuing.").waitFor();
+  assert.equal(await applicationPage.locator("#given").inputValue(), second.personal.firstName);
+});
+
 test("cover letter attachment requires confirmation and rejects approval for a replaced document", async (t) => {
   const { dashboard, applicationPage, mock } = await open(t, { storage: stored(second.id) });
   const button = dashboard.getByRole("button", { name: "Attach selected document" });
@@ -128,7 +144,7 @@ test("cover letter attachment requires confirmation and rejects approval for a r
   await confirmation.waitFor();
   await applicationPage.reload();
   await confirmation.getByRole("button", { name: "Attach file" }).click();
-  await dashboard.getByText("The application page changed. Detect its fields again.").waitFor();
+  await dashboard.getByText("The form is open, but the autofill script is missing. Detect fields to reconnect.").waitFor();
   assert.ok(!mock.pageMessages.some(({ type }) => type === "start"));
   assert.equal(await applicationPage.locator("#cover").evaluate((input) => input.files.length), 0);
 

@@ -5,6 +5,7 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright";
 import { production, releaseVersion, validateProduction } from "./distribution.mjs";
+import { testEmbeddedApplications } from "./native-embedded.mjs";
 
 const version = await releaseVersion();
 await validateProduction(version);
@@ -31,3 +32,5 @@ try {
   await browser?.close();
   await rm(profile, { force: true, recursive: true });
 }
+
+await testEmbeddedApplications(folder);

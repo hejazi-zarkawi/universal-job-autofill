@@ -185,7 +185,7 @@ function localHeadingFor(container) {
   return [
     container.getAttribute("aria-label"), references(container, "aria-labelledby"),
     textOf(container.querySelector(":scope > h1, :scope > h2, :scope > h3, :scope > legend, :scope > header h1, :scope > header h2")),
-    container.id, container.getAttribute("name"),
+    container.getAttribute("id"), container.getAttribute("name"),
   ].filter(Boolean).map(normalizeLabel);
 }
 
@@ -200,7 +200,7 @@ function applicationForm(container, context, agent, inspected, candidates) {
   const headlines = formHeading(container, context.document);
   const localHeading = localHeadingFor(container);
   const recognized = inspected.recognized.includes(container);
-  const knownFormName = normalizeLabel(container.id).replace(/ \d+$/, "");
+  const knownFormName = normalizeLabel(container.getAttribute("id")).replace(/ \d+$/, "");
   const applicationIdentified = /^(?:job )?application(?: form)?$/.test(knownFormName) ||
     localHeading.some((heading) => applicationHeadline.test(heading));
   const applicationPage = headlines.some((heading) => applicationHeadline.test(heading)) ||
@@ -220,7 +220,7 @@ function applicationForm(container, context, agent, inspected, candidates) {
   const conventionalForm = container.matches('form, [role="form"]');
   if (!(declaredApplication || (applicationPage && (conventionalForm || knownContact.length >= 2 || attachment)))) return null;
 
-  const knownProvider = agent.adapter.id !== "generic";
+  const knownProvider = agent.adapter.id !== "generic" && !embeddedOnly(agent);
   if (!matched.length && !attachment && !declaredApplication && !knownProvider) return null;
   if (!conventionalForm && [...candidates].some((nested) => nested !== container && nested.matches("form") && container.contains(nested))) {
     return null;
@@ -271,7 +271,7 @@ function prepareFields(container, fields, adapterAttributes) {
   return { fields: parsedFields, groups: recognizedSections(container, groupMap) };
 }
 
-function contextsFor(document, initialUrl) {
+function contextsFor(document, initialUrl, includeFrames) {
   const roots = [{ root: document, document, url: initialUrl, scope: "top" }];
   for (let i = 0; i < roots.length && roots.length < 28; i++) {
     const context = roots[i];
@@ -280,7 +280,7 @@ function contextsFor(document, initialUrl) {
       if (element.shadowRoot?.mode === "open") {
         roots.push({ ...context, root: element.shadowRoot, scope: context.scope + "/shadow-" + index });
       }
-      if (element.localName === "iframe" && availableControl(element)) {
+      if (includeFrames && element.localName === "iframe" && availableControl(element)) {
         const child = element.contentDocument;
         if (!child?.body) continue;
         const url = child.URL.startsWith("about:") ? context.url : new URL(child.URL);
@@ -303,7 +303,7 @@ function hashKey(value) {
 
 function formKey(form) {
   const { context, container } = form;
-  const marker = container.id || container.getAttribute("name") || container.getAttribute("data-automation-id") ||
+  const marker = container.getAttribute("id") || container.getAttribute("name") || container.getAttribute("data-automation-id") ||
     container.getAttribute("aria-label") || container.localName;
   return "form-" + hashKey([context.scope, context.url.origin, context.url.pathname, context.url.search, context.url.hash,
     marker, formHeading(container, context.document)[0] ?? ""].join("\n"));
@@ -356,12 +356,16 @@ function assignGroupKeys(groups, formId) {
   }
 }
 
-export function discoverPage({ document, url = document.URL }) {
+function embeddedOnly(agent) {
+  return agent.reasons.length === 1 && agent.reasons[0] === "provider-frame";
+}
+
+export function discoverPage({ document, url = document.URL, includeFrames = true }) {
   const initial = new URL(url);
   if (!/^https?:$/.test(initial.protocol)) return { ats: null, form: null, reason: "unsupported-page" };
   const forms = [];
   let detected;
-  for (const context of contextsFor(document, initial)) {
+  for (const context of contextsFor(document, initial, includeFrames)) {
     const agent = detectAdapter(context);
     if (!detected || agent.confidence > detected.confidence) detected = agent;
     const inspected = agent.adapter.inspect(context);
@@ -381,7 +385,8 @@ export function discoverPage({ document, url = document.URL }) {
     (entry.fields.length !== first.fields.length ||
       entry.fields.some((field) => !first.fields.some((current) => current.element === field.element))));
   const agent = first?.agent ?? detected;
-  const ats = agent ? { id: agent.adapter.id, label: agent.adapter.label, confidence: agent.confidence } : null;
+  const ats = agent ? { id: agent.adapter.id, label: agent.adapter.label, confidence: agent.confidence,
+    ...(embeddedOnly(agent) ? { embeddedOnly: true } : {}) } : null;
   if (!first) return { ats, form: null, reason: "no-application-form" };
   if (second && first.confidence - second.confidence < 0.045) {
     return { ats, form: null, reason: "ambiguous-application-form" };

@@ -19,7 +19,7 @@ function usesProviderUrl(root, pageUrl, selector, attribute, hosts, path) {
 
 export function createAdapter({
   id, label, hosts = [], markers = [], forms = [], automationAttributes = [], applicationPath = applyPath,
-  providerPath, embeddedPath,
+  providerPath, embeddedPath, metadata,
 }) {
   return {
     id,
@@ -27,20 +27,22 @@ export function createAdapter({
     detect({ url, root }) {
       const trustedHost = hosts.some((domain) => hostMatches(url.hostname.toLowerCase(), domain)) &&
         (!providerPath || providerPath.test(url.pathname));
-      const marker = markers.some((selector) => Boolean(root.querySelector(selector))) ||
-        usesProviderUrl(root, url, "form[action]", "action", hosts, providerPath) ||
-        Boolean(embeddedPath && usesProviderUrl(root, url, "iframe[src]", "src", hosts, embeddedPath));
-      if (!trustedHost && !marker) return { confidence: 0, reasons: [] };
+      const marker = Boolean(metadata?.({ url, root })) ||
+        markers.some((selector) => Boolean(root.querySelector(selector))) ||
+        usesProviderUrl(root, url, "form[action]", "action", hosts, providerPath);
+      const embedded = Boolean(embeddedPath && usesProviderUrl(root, url, "iframe[src]", "src", hosts, embeddedPath));
+      if (!trustedHost && !marker && !embedded) return { confidence: 0, reasons: [] };
       return {
         confidence: trustedHost ? (marker ? 0.99 : 0.94) : 0.88,
-        reasons: [trustedHost && "provider-host", marker && "provider-marker"].filter(Boolean),
+        reasons: [trustedHost && "provider-host", marker && "provider-marker",
+          embedded && "provider-frame"].filter(Boolean),
       };
     },
     inspect({ url, root }) {
       const recognized = forms.flatMap((selector) => [...root.querySelectorAll(selector)]);
       return {
         recognized: [...new Set(recognized)],
-        applicationPath: applicationPath.test(url.pathname),
+        applicationPath: applicationPath.test(url.pathname) || Boolean(metadata?.({ url, root })),
         automationAttributes,
       };
     },
@@ -60,8 +62,12 @@ export const priorityAdapters = [
   }),
   createAdapter({
     id: "greenhouse", label: "Greenhouse", hosts: ["greenhouse.io"],
-    markers: ['[data-ats="greenhouse"]', '#grnhse_app form'], embeddedPath: /(?:^|\/)embed(?:\/|$)/i,
+    markers: ['[data-ats="greenhouse"]', '#grnhse_app form', 'form[action="/bin/greenhouse/submitForm"]'],
+    metadata: ({ url, root }) => /^\d+$/.test(url.searchParams.get("gh_jid") ?? "") &&
+      root.querySelector('form#job_application_form, #grnhse_app, [data-greenhouse-job-id]'),
+    embeddedPath: /(?:^|\/)embed(?:\/|$)/i,
     forms: ['form#application_form', 'form#application-form', '#grnhse_app form',
+      'form[action="/bin/greenhouse/submitForm"]', 'form[data-greenhouse-job-id]',
       '[data-ats="greenhouse"] form', 'form[data-ats="greenhouse"]'],
     automationAttributes: ["data-testid"],
   }),
@@ -120,6 +126,22 @@ export const secondaryAdapters = [
 
 export const genericAdapter = createAdapter({ id: "generic", label: "Generic application form" });
 export const adapters = Object.freeze([...priorityAdapters, ...secondaryAdapters]);
+
+/** Recognize ATS application frame URLs before the browser grants access to their DOM. */
+export function embeddedApplicationProvider(url) {
+  const path = url.pathname.toLowerCase();
+  const host = url.hostname.toLowerCase();
+  if (hostMatches(host, "greenhouse.io") && (/\/(?:embed|job_app|jobs)(?:\/|$)/.test(path) ||
+      /^\d+$/.test(url.searchParams.get("gh_jid") ?? ""))) {
+    return { id: "greenhouse", label: "Greenhouse" };
+  }
+  if (hostMatches(host, "lever.co") && applyPath.test(path)) return { id: "lever", label: "Lever" };
+  if (hostMatches(host, "ashbyhq.com") && applyPath.test(path)) return { id: "ashby", label: "Ashby" };
+  if ((hostMatches(host, "myworkdayjobs.com") || hostMatches(host, "myworkdaysite.com")) && applyPath.test(path)) {
+    return { id: "workday", label: "Workday" };
+  }
+  return null;
+}
 
 export function detectAdapter({ url, root }, candidates = adapters) {
   const parsed = url instanceof URL ? url : new URL(url);
